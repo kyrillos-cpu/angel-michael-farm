@@ -75,7 +75,7 @@ const STR = {
     bCat: 'التصنيف', bPlot: 'الحوشة (اختياري)', bGeneral: 'عام', bPri: 'الأولوية', bAdd: 'إضافة', bNone: 'مفيش بنود',
     bNotDone: 'لسه متنفذش', bCarried: 'مترحل من', bCarryNote: 'أي بند متعلمش عليه "تم" أو "إلغاء" لحد آخر الشهر، بيترحل لوحده للشهر اللي بعده',
     bDoneBtn: 'تم ✔', bCancel: 'إلغاء', bUndo: 'رجوع', bDel: 'تحذف البند ده؟', bEditItem: 'عدّل البند', bEditAmt: 'عدّل المبلغ',
-    bEnterItem: 'اكتب البند', bActual: 'المصروف الفعلي في اليومية', bTotal: 'الإجمالي', bTapPri: 'دوس على الأولوية تغيّرها', edit: 'تعديل',
+    bEnterItem: 'اكتب البند', bActual: 'المصروف الفعلي في اليومية', bTotal: 'الإجمالي', bTapPri: 'دوس على الأولوية تغيّرها', edit: 'تعديل', searchPh: 'اكتب عشان تدوّر…', noMatch: 'مفيش حاجة بالاسم ده',
     payHow: 'الدفع', payCash: 'كاش من الخزنة', payCredit: 'آجل على المورد', creditHint: 'الآجل مش بيخصم من الخزنة دلوقتي. بيتسجّل للمورد، ولما تدفع له سجّل "سداد مورد".',
     needSupplier: 'اكتب اسم المورد', credit: 'آجل', paySup: 'سداد مورد', paySupSub: 'فلوس من الخزنة لمورد اشترينا منه آجل',
     suppliers: 'الموردين', suppliersSub: 'مين لينا عنده ومين ليه عندنا', payable: 'مستحق للموردين', due: 'المتبقي له',
@@ -150,7 +150,7 @@ const STR = {
     bCat: 'Category', bPlot: 'Plot (optional)', bGeneral: 'General', bPri: 'Priority', bAdd: 'Add', bNone: 'No items',
     bNotDone: 'Not done yet', bCarried: 'Carried over from', bCarryNote: 'Any item not marked "Done" or "Cancel" by month end carries over to the next month automatically',
     bDoneBtn: 'Done ✔', bCancel: 'Cancel', bUndo: 'Undo', bDel: 'Delete this item?', bEditItem: 'Edit item', bEditAmt: 'Edit amount',
-    bEnterItem: 'Enter the item', bActual: 'Actual spending in the journal', bTotal: 'Total', bTapPri: 'Tap a priority to change it', edit: 'Edit',
+    bEnterItem: 'Enter the item', bActual: 'Actual spending in the journal', bTotal: 'Total', bTapPri: 'Tap a priority to change it', edit: 'Edit', searchPh: 'Type to search…', noMatch: 'No matches',
     payHow: 'Payment', payCash: 'Cash from box', payCredit: 'On credit (supplier)', creditHint: 'Credit is not taken from the cash box now. It is owed to the supplier; when you pay, record "Pay supplier".',
     needSupplier: 'Enter the supplier name', credit: 'Credit', paySup: 'Pay supplier', paySupSub: 'Cash to a supplier we bought from on credit',
     suppliers: 'Suppliers', suppliersSub: 'What we owe each supplier', payable: 'Owed to suppliers', due: 'Still owed',
@@ -540,6 +540,42 @@ async function submitWith(form, action, collect, done) {
 }
 
 // القيم اللي بتتبعت للشيت بتفضل بالعربي، واللي بيظهر بس هو اللي بيتترجم
+// ===== قايمة فيها بحث: بتتفلتر مع كل حرف =====
+const normAr = s => String(s || '').toLowerCase().replace(/[أإآا]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '').trim();
+function searchSelect(sel) {
+  if (!sel || sel.dataset.ss) return;
+  sel.dataset.ss = '1';
+  const opts = [...sel.options].map(o => ({ v: o.value, t: o.textContent, g: o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : '' }));
+  const box = document.createElement('div'); box.className = 'ss';
+  const inp = document.createElement('input'); inp.type = 'search'; inp.className = 'ss-in'; inp.autocomplete = 'off'; inp.placeholder = T('searchPh');
+  const list = document.createElement('div'); list.className = 'ss-list'; list.hidden = true; list.setAttribute('role', 'listbox');
+  sel.hidden = true; sel.after(box); box.append(inp, list);
+  if (sel.id && sel.labels && sel.labels[0]) { inp.id = sel.id + '_ss'; sel.labels[0].htmlFor = inp.id; }
+  const cur = () => opts.find(x => x.v === sel.value);
+  const show = () => { const c = cur(); inp.value = c ? c.t : ''; };
+  const draw = q => {
+    const nq = normAr(q);
+    const hit = opts.filter(x => !nq || normAr(x.t + ' ' + x.v + ' ' + x.g).includes(nq));
+    let last = null;
+    list.innerHTML = hit.length ? hit.map(x => { const head = x.g && x.g !== last ? `<div class="ss-g">${esc(x.g)}</div>` : ''; last = x.g; return head + `<button type="button" role="option" data-v="${esc(x.v)}" aria-selected="${x.v === sel.value}">${esc(x.t)}</button>`; }).join('') : `<div class="ss-none">${T('noMatch')}</div>`;
+    list.hidden = false;
+  };
+  const pick = v => {
+    sel.value = v; show(); list.hidden = true; inp.blur();
+    sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  inp.addEventListener('focus', () => { inp.value = ''; draw(''); });
+  inp.addEventListener('input', () => draw(inp.value));
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); const b = list.querySelector('button[data-v]'); if (b) pick(b.dataset.v); }
+    if (e.key === 'Escape') { list.hidden = true; show(); inp.blur(); }
+  });
+  list.addEventListener('pointerdown', e => e.preventDefault());
+  list.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) pick(b.dataset.v); });
+  inp.addEventListener('blur', () => setTimeout(() => { list.hidden = true; show(); }, 150));
+  show();
+}
+
 function itemOptions(cfg, filter) {
   const groups = {};
   cfg.items.filter(filter || (() => true)).forEach(i => { (groups[i.group] = groups[i.group] || []).push(i.name); });
@@ -579,6 +615,7 @@ async function viewExpense() {
     <button class="btn" type="submit">${T('saveExpense')}</button>
   </form></div>`;
   const f = $('#f');
+  searchSelect($('#item'));
   segInit(f, (seg, v) => { if (seg === 'ctype') $('#hoshaBox').hidden = v !== 'hosha'; if (seg === 'pay') $('#creditHint').hidden = v !== 'credit'; });
   submitWith(f, 'addExpense', () => {
     const amount = Number($('#amount').value);
@@ -794,6 +831,7 @@ async function viewBuy() {
     $('#up').textContent = q > 0 && t > 0 ? `${T('unitPrice')}: ${qf(t / q)} ${T('egp')} / ${dn(unitNow())}` : '';
   };
   ['prod', 'punit', 'qty', 'total'].forEach(id => $('#' + id).addEventListener('input', upd)); upd();
+  searchSelect($('#prod')); searchSelect($('#pitem'));
   payInit($('#f'));
   submitWith($('#f'), 'addPurchase', () => {
     needSup();
@@ -834,6 +872,7 @@ async function viewIssue() {
     $('#val').textContent = q > 0 ? `${T('value')}: ${fmt(q * p.avg)} ${T('egp')} (${qf(p.avg)} × ${qf(q)})` : '';
   };
   ['prod', 'qty'].forEach(id => $('#' + id).addEventListener('input', upd)); upd();
+  searchSelect($('#prod'));
   const f = $('#f');
   segInit(f, (seg, v) => { if (seg === 'ctype') $('#hoshaBox').hidden = v !== 'hosha'; });
   submitWith(f, 'addIssue', () => {
