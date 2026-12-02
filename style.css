@@ -270,3 +270,30 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.85); }
 .bh.nx { background: linear-gradient(160deg, #182C48, #101C2E); border: 1px solid #2B4A72; }
 .bh.nx b { color: var(--blue); }
 .muted.sm, .sm { font-size: 12px; }
+
+/* الرئيسية مضغوطة: أكبر قدر من الداتا من غير سكرول */
+.wrap.home { padding: 10px 12px; gap: 8px; }
+.home .card { padding: 10px 12px; gap: 3px; border-radius: 16px; }
+.home .card h2 { font-size: 14px; }
+.home .big { font-size: 22px; line-height: 1.25; }
+.home .big small { font-size: 12px !important; }
+.home .muted { font-size: 12px; }
+.home .row { gap: 6px; }
+.home .grid2 { gap: 8px; }
+.home .kpi { padding: 8px 12px; border-radius: 14px; }
+.home .kpi .v { font-size: 16px; }
+.home .kpi::before { top: 10px; bottom: 10px; }
+.home .bh { padding: 8px 10px; gap: 2px; border-radius: 12px; }
+.home .bh b { font-size: 16px; }
+.home .meter { height: 6px; }
+.home .pill-pos, .home .pill-neg, .home .pill-zero { padding: 7px 10px; }
+.home .note { padding: 7px 10px; font-size: 12px; line-height: 1.6; }
+.home .hosha-card { padding: 9px 10px; border-radius: 14px; }
+.home .bars { height: 90px; }
+
+.home .duo { align-items: stretch; }
+.home .duo .card { min-width: 0; }
+.home .duo .big { font-size: 19px; }
+.home .duo .row { font-size: 12px; }
+.home .duo .row b { font-size: 13px; }
+.home .duo .muted { line-height: 1.5; }

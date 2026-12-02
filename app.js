@@ -400,15 +400,15 @@ function renderHome(d) {
     <div class="top"><span class="sub">${esc(user ? T('helloName') + user : T('hello'))} · ${T('plots', cfg.hoshas.length)} · ${fmt(d.total.area)} ${T('feddan')}</span>
       <select class="year-select" id="year" aria-label="${T('year')}">${years}</select></div>
   </section>
-  <div class="wrap">
-    <section class="card">
+  <div class="wrap home">
+    <section class="card budhome" id="budHome">${budHomeHtml()}</section>
+    <div class="grid2 duo"><section class="card">
       <span class="muted">${T('yearCost', esc(d.year))}</span>
       <span class="big">${fmt(d.kpis.yearCost)} <small style="font-size:15px">${T('egp')}</small></span>
       <span class="muted">${T('sinceStart')} ${fmt(d.kpis.totalCost)} · ${T('perFeddanShort')} ${fmt(d.kpis.perFeddan)}</span>
       <span class="muted">${T('yearSales')} <b class="pos">${fmt(d.kpis.yearSales)}</b></span>
     </section>
-    <section class="card budhome" id="budHome">${budHomeHtml()}</section>
-    ${cashCard(d)}
+    ${cashCard(d)}</div>
     <div class="grid2">
       <a class="kpi link" href="#assets"><span class="muted">${T('assetsValue')}</span><span class="v">${fmt(d.kpis.assets || 0)}</span><span class="muted sm">${T('details')} ›</span></a>
       <a class="kpi link" href="#stock"><span class="muted">${T('stockValue')}</span><span class="v">${fmt(d.kpis.stock || 0)}</span><span class="muted sm">${T('details')} ›</span></a>
