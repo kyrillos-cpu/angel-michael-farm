@@ -23,6 +23,7 @@ const SH = {
   stockMoves: 'حركة المخزن',
   products: 'الأصناف',
   supplierPay: 'سداد الموردين',
+  budget: 'البادجيت',
 };
 
 // ===================== قايمة الشيت =====================
@@ -47,7 +48,7 @@ function setAppKey() {
 
 // ===================== التسريع =====================
 // الردود بتتحفظ في الكاش لحد ما حد يسجّل حركة جديدة، فالقراية بتبقى سريعة.
-const READ_KEYS = ['dashboard', 'journal', 'partners', 'all', 'stock', 'assets', 'suppliers'];
+const READ_KEYS = ['dashboard', 'journal', 'partners', 'all', 'stock', 'assets', 'suppliers', 'budget'];
 function cache_() { return CacheService.getScriptCache(); }
 function cached_(key, ttl, build) {
   const c = cache_(), hit = c.get(key);
@@ -113,6 +114,7 @@ function handle_(p, data) {
       else if (a === 'stock') result = cached_('stock', 21600, getStock_);
       else if (a === 'assets') result = cached_('assets', 21600, getAssets_);
       else if (a === 'suppliers') result = cached_('suppliers', 21600, getSuppliers_);
+      else if (a === 'budget') result = cached_('budget', 21600, getBudget_);
       else throw new Error('طلب غير معروف');
     } else {
       const lock = LockService.getScriptLock();
@@ -125,6 +127,11 @@ function handle_(p, data) {
         else if (a === 'addPurchase') result = addPurchase_(data);
         else if (a === 'addIssue') result = addIssue_(data);
         else if (a === 'paySupplier') result = paySupplier_(data);
+        else if (a === 'addBudget') result = addBudget_(data);
+        else if (a === 'setBudget') result = budgetUpdate_(data, 'status');
+        else if (a === 'editBudget') result = budgetUpdate_(data, 'edit');
+        else if (a === 'priBudget') result = budgetUpdate_(data, 'priority');
+        else if (a === 'delBudget') result = budgetUpdate_(data, 'delete');
         else if (a === 'setYear') result = setYear_(data);
         else throw new Error('طلب غير معروف');
         SpreadsheetApp.flush();
@@ -580,4 +587,83 @@ function paySupplier_(d) {
   const last = lastDataRow_(s), row = last + 1, id = nextId_(s, last);
   writeCols_(s, row, { 1: id, 2: parseDate_(d.date), 4: name, 5: amt, 6: d.desc || '', 7: d.user || '' });
   return { id };
+}
+
+
+// ===================== البادجيت =====================
+// الشهر الجاي مفتوح للتخطيط، والشهر الحالي للتنفيذ، واللي فات اتقفل.
+// أي بند متعلمش عليه "تم" أو "ملغي" لحد آخر الشهر بيترحل لوحده للشهر اللي بعده.
+const BUD_TZ = 'Africa/Cairo';
+const BUD_PRI = ['عاجلة', 'عالية', 'متوسطة', 'منخفضة'];
+const BUD_CAT = ['سماد', 'مبيدات', 'خامات', 'عمالة', 'صيانة', 'وقود', 'أصول', 'أخرى'];
+
+function budMonths_() {
+  const now = new Date();
+  const cur = Utilities.formatDate(now, BUD_TZ, 'yyyy-MM');
+  const [y, m] = cur.split('-').map(Number);
+  const f = (yy, mm) => { const d = new Date(yy, mm - 1, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+  return { current: cur, next: f(y, m + 1), prev: f(y, m - 1) };
+}
+function budMonth_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, BUD_TZ, 'yyyy-MM');
+  return String(v || '').trim();
+}
+
+/** بيرحّل البنود المفتوحة من الشهور اللي فاتت للشهر الحالي. */
+function budCarry_(sh, months) {
+  const last = lastDataRow_(sh);
+  if (last < 2) return;
+  const vals = sh.getRange(2, 1, last - 1, 9).getValues();
+  vals.forEach((r, i) => {
+    const m = budMonth_(r[1]);
+    if (r[2] !== '' && m && m < months.current && !r[7]) {
+      sh.getRange(i + 2, 2).setValue(months.current);
+      if (!r[8]) sh.getRange(i + 2, 9).setValue(m);
+    }
+  });
+}
+
+function getBudget_() {
+  const sh = sh_(SH.budget), months = budMonths_();
+  budCarry_(sh, months);
+  const last = lastDataRow_(sh);
+  const items = last < 2 ? [] : sh.getRange(2, 1, last - 1, 11).getValues().filter(r => r[2] !== '').map(r => ({
+    id: r[0], month: budMonth_(r[1]), item: r[2], category: r[3] || 'أخرى', center: r[4], amount: num_(r[5]),
+    priority: r[6] || 'متوسطة', status: r[7] || '', from: budMonth_(r[8]), by: r[9], added: r[10] ? fmtDate_(r[10]) : '',
+  })).filter(b => b.month >= months.prev);
+  return { months, items, cats: BUD_CAT, pris: BUD_PRI };
+}
+
+function addBudget_(d) {
+  const months = budMonths_();
+  const month = d.month === months.current ? months.current : months.next;
+  const item = String(d.item || '').trim();
+  if (!item) throw new Error('اكتب البند');
+  const amt = amount_(d.amount);
+  const pri = BUD_PRI.indexOf(d.priority) >= 0 ? d.priority : 'متوسطة';
+  const sh = sh_(SH.budget), last = lastDataRow_(sh), id = nextId_(sh, last);
+  sh.getRange(last + 1, 2).setNumberFormat('@');
+  writeCols_(sh, last + 1, { 1: id, 2: month, 3: item, 4: d.category || 'أخرى', 5: d.center || '', 6: amt, 7: pri, 8: '', 9: '', 10: d.user || '', 11: new Date() });
+  return { id };
+}
+
+function budgetUpdate_(d, kind) {
+  const sh = sh_(SH.budget), last = lastDataRow_(sh), months = budMonths_();
+  if (last < 2) throw new Error('مش لاقي البند ده، اعمل تحديث');
+  const ids = sh.getRange(2, 1, last - 1, 2).getValues();
+  const i = ids.findIndex(r => String(r[0]) === String(d.id));
+  if (i === -1) throw new Error('مش لاقي البند ده، اعمل تحديث');
+  const row = i + 2, month = budMonth_(ids[i][1]);
+  if (month < months.current) throw new Error('البادجيت ده اتقفل');
+  if (kind === 'delete') { sh.deleteRow(row); return { ok: 1 }; }
+  if (kind === 'status') {
+    const st = ['', 'تم', 'ملغي'].indexOf(d.status) >= 0 ? d.status : '';
+    sh.getRange(row, 8).setValue(st);
+  } else if (kind === 'priority') {
+    sh.getRange(row, 7).setValue(BUD_PRI.indexOf(d.priority) >= 0 ? d.priority : 'متوسطة');
+  } else {
+    if (d.item !== undefined) { const t = String(d.item).trim(); if (!t) throw new Error('اكتب البند'); sh.getRange(row, 3).setValue(t); }
+    if (d.amount !== undefined) sh.getRange(row, 6).setValue(amount_(d.amount));
+  }
+  return { ok: 1 };
 }

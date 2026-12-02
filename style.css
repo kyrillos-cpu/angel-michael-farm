@@ -66,9 +66,9 @@ button, input, select, textarea { font-family: inherit; font-size: 15px; color: 
 form { display: flex; flex-direction: column; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label, legend { font-size: 13px; font-weight: 700; }
-.field input, .field select, .field textarea { height: 48px; border: 1px solid var(--field); border-radius: 12px; padding: 0 12px; background: #fff; width: 100%; }
+.field input, .field select, .field textarea, #bf input, #bf select { height: 48px; border: 1px solid var(--field); border-radius: 12px; padding: 0 12px; background: #fff; width: 100%; }
 .field textarea { height: 80px; padding: 10px 12px; resize: vertical; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
+.field input:focus, .field select:focus, .field textarea:focus, #bf input:focus, #bf select:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
 fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 legend { padding: 0; margin-bottom: 8px; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; background: #E9E6DC; padding: 4px; border-radius: 12px; }
@@ -127,3 +127,14 @@ legend { padding: 0; margin-bottom: 8px; }
 .chips.scroll { display: flex; height: 44px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .chips.scroll::-webkit-scrollbar { display: none; }
 .chips.scroll button { flex: 0 0 auto; padding: 0 14px; }
+
+.menu-grid a.plan { background: #E8F0F8; border: 1.5px solid #B7CDE3; }
+.menu-grid a.plan b { color: #1F5A8E; }
+.bchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bchips .tag { margin: 0; font-size: 12px; padding: 3px 10px; }
+.bchips button.pri { height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--pc); background: #fff; color: var(--pc); font-weight: 700; font-size: 13px; }
+.bchips button.pri[aria-pressed="true"] { background: var(--pc); color: #fff; }
+.bacts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.mini { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; font-size: 12px; font-weight: 700; color: #fff; background: var(--green); }
+.mini.ok { background: var(--pos); } .mini.no { background: var(--neg); } .mini.l { background: #EEF1EC; color: var(--muted); }
+.item.bud .tag.pri-t { cursor: pointer; }

@@ -70,6 +70,12 @@ const STR = {
     assets: 'الأصول', assetsValue: 'قيمة الأصول', assetCost: 'التكلفة', assetDep: 'اتهلك لحد النهارده', assetBook: 'القيمة الحالية',
     perMonth: 'في الشهر', years: n => `${n} سنة`, noDep: 'بدون إهلاك', inService: 'التشغيل', spentOn: 'اللي اتصرف عليه',
     assetsHint: 'الأصل بيتحمّل على الحوش على شكل إهلاك شهري طول عمره، مش مرة واحدة.', noAssets: 'لسه مفيش أصول',
+    budget: 'بادجيت', budgetSub: 'خطة مصاريف الشهر الجاي ومتابعة الشهر الحالي', bPlan: 'تخطيط', bRun: 'تنفيذ', bClosed: 'اتقفل',
+    bOpen: 'مفتوح للإضافة', bActive: 'شغال', bDone: 'اتنفذ', bLeft: 'باقي', bNew: 'بند جديد', bItemPh: 'البند (مثلاً: سلفات بوتاسيوم 20 شيكارة)',
+    bCat: 'التصنيف', bPlot: 'الحوشة (اختياري)', bGeneral: 'عام', bPri: 'الأولوية', bAdd: 'إضافة', bNone: 'مفيش بنود',
+    bNotDone: 'لسه متنفذش', bCarried: 'مترحل من', bCarryNote: 'أي بند متعلمش عليه "تم" أو "إلغاء" لحد آخر الشهر، بيترحل لوحده للشهر اللي بعده',
+    bDoneBtn: 'تم ✔', bCancel: 'إلغاء', bUndo: 'رجوع', bDel: 'تحذف البند ده؟', bEditItem: 'عدّل البند', bEditAmt: 'عدّل المبلغ',
+    bEnterItem: 'اكتب البند', bActual: 'المصروف الفعلي في اليومية', bTotal: 'الإجمالي', bTapPri: 'دوس على الأولوية تغيّرها', edit: 'تعديل',
     payHow: 'الدفع', payCash: 'كاش من الخزنة', payCredit: 'آجل على المورد', creditHint: 'الآجل مش بيخصم من الخزنة دلوقتي. بيتسجّل للمورد، ولما تدفع له سجّل "سداد مورد".',
     needSupplier: 'اكتب اسم المورد', credit: 'آجل', paySup: 'سداد مورد', paySupSub: 'فلوس من الخزنة لمورد اشترينا منه آجل',
     suppliers: 'الموردين', suppliersSub: 'مين لينا عنده ومين ليه عندنا', payable: 'مستحق للموردين', due: 'المتبقي له',
@@ -139,6 +145,12 @@ const STR = {
     assets: 'Assets', assetsValue: 'Assets value', assetCost: 'Cost', assetDep: 'Depreciated to date', assetBook: 'Current value',
     perMonth: 'per month', years: n => `${n} years`, noDep: 'Not depreciated', inService: 'In service', spentOn: 'Spent on it',
     assetsHint: 'An asset is charged to the plots as monthly depreciation over its life, not all at once.', noAssets: 'No assets yet',
+    budget: 'Budget', budgetSub: "Plan next month's spending and track this month", bPlan: 'Planning', bRun: 'In progress', bClosed: 'Closed',
+    bOpen: 'Open for additions', bActive: 'Active', bDone: 'Done', bLeft: 'Remaining', bNew: 'New item', bItemPh: 'Item (e.g. 20 bags potassium sulfate)',
+    bCat: 'Category', bPlot: 'Plot (optional)', bGeneral: 'General', bPri: 'Priority', bAdd: 'Add', bNone: 'No items',
+    bNotDone: 'Not done yet', bCarried: 'Carried over from', bCarryNote: 'Any item not marked "Done" or "Cancel" by month end carries over to the next month automatically',
+    bDoneBtn: 'Done ✔', bCancel: 'Cancel', bUndo: 'Undo', bDel: 'Delete this item?', bEditItem: 'Edit item', bEditAmt: 'Edit amount',
+    bEnterItem: 'Enter the item', bActual: 'Actual spending in the journal', bTotal: 'Total', bTapPri: 'Tap a priority to change it', edit: 'Edit',
     payHow: 'Payment', payCash: 'Cash from box', payCredit: 'On credit (supplier)', creditHint: 'Credit is not taken from the cash box now. It is owed to the supplier; when you pay, record "Pay supplier".',
     needSupplier: 'Enter the supplier name', credit: 'Credit', paySup: 'Pay supplier', paySupSub: 'Cash to a supplier we bought from on credit',
     suppliers: 'Suppliers', suppliersSub: 'What we owe each supplier', payable: 'Owed to suppliers', due: 'Still owed',
@@ -255,7 +267,7 @@ function errorView(e, retry) {
 // بيعرض آخر بيانات محفوظة فوراً، وبعدين بيحدّثها من الشيت في الخلفية.
 const FRESH_MS = 60 * 1000; // لو البيانات أحدث من دقيقة مش بنطلبها تاني
 function putView(key, d) { store.set('v_' + key, { t: Date.now(), d }); }
-function markStale() { ['dash', 'journal', 'partners', 'stock', 'assets', 'suppliers'].forEach(k => { const v = store.get('v_' + k, null); if (v) { v.t = 0; store.set('v_' + k, v); } }); }
+function markStale() { ['dash', 'journal', 'partners', 'stock', 'assets', 'suppliers', 'budget'].forEach(k => { const v = store.get('v_' + k, null); if (v) { v.t = 0; store.set('v_' + k, v); } }); }
 
 async function showCached(cacheKey, fetcher, render, retry) {
   const key = 'v_' + cacheKey, here = location.hash;
@@ -293,7 +305,7 @@ const routes = {
   home: viewHome, hoshas: viewHoshas, hosha: viewHosha, add: viewAdd, expense: viewExpense, sale: viewSale,
   move: viewMove, asset: viewAsset, journal: viewJournal, partners: viewPartners, settings: viewSettings,
   stock: viewStock, buy: viewBuy, issue: viewIssue, assets: viewAssets, assetinfo: viewAssetInfo,
-  suppliers: viewSuppliers, supplier: viewSupplierInfo, paysup: viewPaySup,
+  suppliers: viewSuppliers, supplier: viewSupplierInfo, paysup: viewPaySup, budget: viewBudget,
 };
 
 function route() {
@@ -366,7 +378,7 @@ function viewSettings() {
   $('#setForm').onsubmit = saveSettings;
   $('#install2').onclick = doInstall;
   $('#reloadCfg').onclick = async () => { try { await loadConfig(true); toast(T('listsUpdated')); } catch (e) { toast(e.message, true); } };
-  $('#logout').onclick = () => { ['api', 'key', 'cfg', 'v_dash', 'v_journal', 'v_partners', 'v_stock', 'v_assets', 'v_suppliers'].forEach(store.del); CFG = null; location.hash = ''; route(); };
+  $('#logout').onclick = () => { ['api', 'key', 'cfg', 'v_dash', 'v_journal', 'v_partners', 'v_stock', 'v_assets', 'v_suppliers', 'v_budget'].forEach(store.del); CFG = null; location.hash = ''; route(); };
 }
 
 // ===================== الرئيسية =====================
@@ -496,6 +508,7 @@ function viewAdd() {
     <a class="store" href="#issue"><b>${T('issue')}</b><span>${T('issueSub')}</span></a>
     <a class="out" href="#paysup"><b>${T('paySup')}</b><span>${T('paySupSub')}</span></a>
     <a class="store" href="#suppliers"><b>${T('suppliers')}</b><span>${T('suppliersSub')}</span></a>
+    <a class="plan wide" href="#budget"><b>${T('budget')}</b><span>${T('budgetSub')}</span></a>
     <a class="store wide" href="#stock"><b>${T('stock')}</b><span>${T('stockSub')}</span></a>
   </div></div>`;
 }
@@ -918,4 +931,104 @@ async function viewPaySup(pre) {
     if (!(amount > 0)) throw new Error(T('enterAmount'));
     return { supplier: $('#sup').value, date: $('#date').value, amount, desc: $('#desc').value };
   }, () => { location.hash = '#suppliers'; });
+}
+
+// ===================== البادجيت =====================
+// نفس فكرة بادجيت Farm Work Plan: الشهر الجاي للتخطيط، والحالي للتنفيذ، واللي فات اتقفل.
+const BUD_EN = { 'سماد': 'Fertilizer', 'مبيدات': 'Pesticides', 'خامات': 'Materials', 'عمالة': 'Labor', 'صيانة': 'Maintenance', 'وقود': 'Fuel', 'أصول': 'Assets', 'أخرى': 'Other',
+  'عاجلة': 'Urgent', 'عالية': 'High', 'متوسطة': 'Medium', 'منخفضة': 'Low', 'تم': 'Done', 'ملغي': 'Cancelled' };
+const bt = s => (LANG === 'en' && BUD_EN[s]) || s;
+const PRI_C = { 'عاجلة': '#C0392B', 'عالية': '#E08A1E', 'متوسطة': '#2F7BBF', 'منخفضة': '#8A948C' };
+let BMONTH = 'next', BPRI = 'متوسطة';
+const monthLabel = m => { const [y, mm] = String(m).split('-'); return `${T('months')[Number(mm) - 1]} ${y}`; };
+const getBud = () => api.get('budget').catch(e => { if (/غير معروف/.test(e.message)) throw new Error(T('needDeploy')); throw e; });
+function viewBudget() { showCached('budget', async () => { await loadConfig(); return getBud(); }, renderBudget, viewBudget); }
+async function budRun(action, data) {
+  $('#sync').hidden = false;
+  try {
+    data.user = store.get('user', '');
+    await api.post(action, data);
+    const fresh = await getBud(); putView('budget', fresh);
+    if (location.hash === '#budget') renderBudget(fresh);
+    toast(T('saved'));
+  } catch (e) { toast(e.message, true); } finally { $('#sync').hidden = true; }
+}
+function renderBudget(d) {
+  const M = d.months, m = M[BMONTH] || M.next, isNext = BMONTH === 'next', isCur = BMONTH === 'current', open = isNext || isCur;
+  const items = d.items.filter(b => b.month === m), active = items.filter(b => b.status !== 'ملغي');
+  const sum = l => l.reduce((t, b) => t + (Number(b.amount) || 0), 0);
+  const tot = sum(active), done = sum(active.filter(b => b.status === 'تم')), left = tot - done, pct = tot ? Math.round(done / tot * 100) : 0;
+  const byCat = {}, byPri = {};
+  active.forEach(b => { byCat[b.category] = (byCat[b.category] || 0) + b.amount; });
+  active.filter(b => b.status !== 'تم').forEach(b => { byPri[b.priority] = (byPri[b.priority] || 0) + b.amount; });
+  // المصروف الفعلي من اليومية في نفس الشهر (من غير صرف المخزن عشان ميتحسبش مرتين)
+  const j = (store.get('v_journal', null) || {}).d;
+  const actual = Array.isArray(j) ? j.filter(i => i.kind === 'expense' && i.by !== 'المخزن' && String(i.date).slice(0, 7) === m).reduce((t, i) => t + i.amount, 0) : null;
+  const plots = CFG && CFG.hoshas ? CFG.hoshas.map(h => h.name) : [];
+  const tagSt = isNext ? T('bOpen') : isCur ? T('bActive') : T('bClosed');
+  const chip = (k, t) => `<button type="button" data-bm="${k}" aria-pressed="${BMONTH === k}">${esc(t)}</button>`;
+  const order = { '': 0, 'تم': 1, 'ملغي': 2 }, pr = b => d.pris.indexOf(b.priority);
+  const rows = [...items].sort((a, b) => (order[a.status] - order[b.status]) || (pr(a) - pr(b)));
+  view().innerHTML = `${bar(T('budget'), '#add')}<div class="wrap">
+    <div class="chips scroll">${chip('next', monthLabel(M.next) + ' · ' + T('bPlan'))}${chip('current', monthLabel(M.current) + ' · ' + T('bRun'))}${chip('prev', monthLabel(M.prev) + ' · ' + T('bClosed'))}</div>
+    <section class="card">
+      <div class="row"><b>${T('budget')} ${esc(monthLabel(m))}</b><span class="tag">${tagSt}</span></div>
+      <span class="big">${fmt(tot)} <small style="font-size:15px">${T('egp')}</small></span>
+      ${tot && (!isNext || done) ? `<div class="meter"><i style="width:${pct}%"></i></div>
+        <div class="row"><span class="pos">✔ ${T('bDone')} ${fmt(done)}</span><span class="muted">⏳ ${T('bLeft')} ${fmt(left)}</span></div>` : ''}
+      ${actual !== null && !isNext ? `<div class="row"><span class="muted">${T('bActual')}</span><b>${fmt(actual)}</b></div>` : ''}
+      ${Object.keys(byCat).length ? `<div class="bchips">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<span class="tag">${esc(bt(c))}: ${fmt(v)}</span>`).join('')}</div>` : ''}
+      ${Object.keys(byPri).length ? `<div class="bchips"><span class="muted sm">${T('bNotDone')}:</span>${d.pris.filter(p => byPri[p]).map(p => `<span class="tag" style="background:${PRI_C[p]}1f;color:${PRI_C[p]}">${esc(bt(p))}: ${fmt(byPri[p])}</span>`).join('')}</div>` : ''}
+    </section>
+    ${open ? `<form class="card" id="bf" novalidate style="gap:10px"><b>➕ ${T('bNew')}${isCur ? ' — ' + esc(monthLabel(m)) : ''}</b>
+      <input id="b_i" placeholder="${T('bItemPh')}">
+      <div class="grid2">
+        <select id="b_c" aria-label="${T('bCat')}">${d.cats.map(c => `<option value="${esc(c)}">${esc(bt(c))}</option>`).join('')}</select>
+        <input id="b_a" type="number" min="0" inputmode="decimal" placeholder="${T('amount')}">
+      </div>
+      <select id="b_h" aria-label="${T('bPlot')}"><option value="">${T('bPlot')}: ${T('bGeneral')}</option>${plots.map(p => `<option value="${esc(p)}">${esc(dn(p))}</option>`).join('')}</select>
+      <div class="bchips"><span class="muted sm">${T('bPri')}:</span>${d.pris.map(p => `<button type="button" class="pri" data-pri="${esc(p)}" aria-pressed="${BPRI === p}" style="--pc:${PRI_C[p]}">${esc(bt(p))}</button>`).join('')}</div>
+      <button class="btn" type="submit">${T('bAdd')}</button></form>` : ''}
+    ${rows.length ? `<div class="list">${rows.map(b => {
+      const st = b.status, off = st === 'ملغي';
+      const acts = !open ? (st ? `<span class="tag">${esc(bt(st))}</span>` : '')
+        : st ? `<span class="tag">${esc(bt(st))}</span><button type="button" class="mini l" data-act="undo" data-id="${b.id}">${T('bUndo')}</button>`
+        : `<button type="button" class="mini ok" data-act="done" data-id="${b.id}">${T('bDoneBtn')}</button>${isCur ? `<button type="button" class="mini no" data-act="cancel" data-id="${b.id}">${T('bCancel')}</button>` : ''}<button type="button" class="mini l" data-act="del" data-id="${b.id}" aria-label="${T('bDel')}">✕</button>`;
+      return `<div class="item bud" style="border-inline-start:4px solid ${st ? 'var(--border)' : PRI_C[b.priority]};${off ? 'opacity:.5' : ''}"><div style="min-width:0">
+        <div class="t" style="${off ? 'text-decoration:line-through' : ''}"><span class="tag pri-t" style="background:${PRI_C[b.priority]}1f;color:${PRI_C[b.priority]};margin:0 0 0 6px" ${open && !st ? `data-act="pri" data-id="${b.id}"` : ''}>${esc(bt(b.priority))}${open && !st ? ' ⇅' : ''}</span>${esc(b.item)}</div>
+        <div class="s">${esc(bt(b.category))}${b.center ? ' · ' + esc(dn(b.center)) : ''}${b.by ? ' · ' + esc(pn(b.by)) : ''}${open ? ` · <a href="#budget" data-act="edit" data-id="${b.id}">${T('edit')}</a>` : ''}</div>
+        ${b.from ? `<div class="s" style="color:#C0631E">↪ ${T('bCarried')} ${esc(monthLabel(b.from))}</div>` : ''}</div>
+        <div style="text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><b>${fmt(b.amount)}</b><div class="bacts">${acts}</div></div></div>`;
+    }).join('')}
+    <div class="item"><b>${T('bTotal')}</b><b>${fmt(tot)}</b></div></div>` : `<div class="empty">${T('bNone')}</div>`}
+    ${open ? `<p class="hint" style="text-align:center">${T('bCarryNote')}</p>` : ''}
+  </div>`;
+  view().querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { BMONTH = b.dataset.bm; renderBudget(d); });
+  view().querySelectorAll('[data-pri]').forEach(b => b.onclick = () => { BPRI = b.dataset.pri; view().querySelectorAll('[data-pri]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  view().querySelectorAll('[data-act]').forEach(el => el.onclick = ev => {
+    ev.preventDefault();
+    const id = el.dataset.id, b = d.items.find(x => String(x.id) === id); if (!b) return;
+    const act = el.dataset.act;
+    if (act === 'done') budRun('setBudget', { id, status: 'تم' });
+    else if (act === 'cancel') budRun('setBudget', { id, status: 'ملغي' });
+    else if (act === 'undo') budRun('setBudget', { id, status: '' });
+    else if (act === 'del') { if (confirm(T('bDel'))) budRun('delBudget', { id }); }
+    else if (act === 'pri') budRun('priBudget', { id, priority: d.pris[(d.pris.indexOf(b.priority) + 1) % d.pris.length] });
+    else if (act === 'edit') {
+      const item = prompt(T('bEditItem'), b.item); if (item === null) return;
+      const amt = prompt(T('bEditAmt'), b.amount); if (amt === null) return;
+      if (!item.trim()) return toast(T('bEnterItem'), true);
+      if (!(Number(amt) > 0)) return toast(T('enterAmount'), true);
+      budRun('editBudget', { id, item: item.trim(), amount: Number(amt) });
+    }
+  });
+  const f = $('#bf');
+  if (f) f.onsubmit = ev => {
+    ev.preventDefault();
+    const item = $('#b_i').value.trim(), amount = Number($('#b_a').value);
+    if (!item) return toast(T('bEnterItem'), true);
+    if (!(amount > 0)) return toast(T('enterAmount'), true);
+    budRun('addBudget', { month: isCur ? M.current : M.next, item, category: $('#b_c').value, center: $('#b_h').value, amount, priority: BPRI });
+    BPRI = 'متوسطة';
+  };
 }
