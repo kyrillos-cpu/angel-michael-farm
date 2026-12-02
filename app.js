@@ -500,16 +500,16 @@ function renderHosha(h) {
 // ===================== الإضافة =====================
 function viewAdd() {
   view().innerHTML = `${bar(T('newTitle'), '#home')}<div class="wrap"><div class="menu-grid">
-    <a class="plan wide" href="#budget"><b>${T('budget')}</b><span>${T('budgetSub')}</span></a>
-    <a class="out" href="#expense"><b>${T('expense')}</b><span>${T('expenseSub')}</span></a>
-    <a class="out" href="#asset"><b>${T('asset')}</b><span>${T('assetSub')}</span></a>
-    <a class="in" href="#move"><b>${T('move')}</b><span>${T('moveSub')}</span></a>
-    <a class="in" href="#sale"><b>${T('sale')}</b><span>${T('saleSub')}</span></a>
-    <a class="out" href="#buy"><b>${T('buy')}</b><span>${T('buySub')}</span></a>
-    <a class="store" href="#issue"><b>${T('issue')}</b><span>${T('issueSub')}</span></a>
-    <a class="out" href="#paysup"><b>${T('paySup')}</b><span>${T('paySupSub')}</span></a>
-    <a class="store" href="#suppliers"><b>${T('suppliers')}</b><span>${T('suppliersSub')}</span></a>
-    <a class="store wide" href="#stock"><b>${T('stock')}</b><span>${T('stockSub')}</span></a>
+    <a class="plan wide" href="#budget"><i class="ico" aria-hidden="true">📅</i><div class="txt"><b>${T('budget')}</b><span>${T('budgetSub')}</span></div></a>
+    <a class="out" href="#expense"><i class="ico" aria-hidden="true">🧾</i><b>${T('expense')}</b><span>${T('expenseSub')}</span></a>
+    <a class="out" href="#asset"><i class="ico" aria-hidden="true">🏗️</i><b>${T('asset')}</b><span>${T('assetSub')}</span></a>
+    <a class="in" href="#move"><i class="ico" aria-hidden="true">🤝</i><b>${T('move')}</b><span>${T('moveSub')}</span></a>
+    <a class="in" href="#sale"><i class="ico" aria-hidden="true">🌾</i><b>${T('sale')}</b><span>${T('saleSub')}</span></a>
+    <a class="out" href="#buy"><i class="ico" aria-hidden="true">🛒</i><b>${T('buy')}</b><span>${T('buySub')}</span></a>
+    <a class="store" href="#issue"><i class="ico" aria-hidden="true">🧪</i><b>${T('issue')}</b><span>${T('issueSub')}</span></a>
+    <a class="out" href="#paysup"><i class="ico" aria-hidden="true">💸</i><b>${T('paySup')}</b><span>${T('paySupSub')}</span></a>
+    <a class="store" href="#suppliers"><i class="ico" aria-hidden="true">🚚</i><b>${T('suppliers')}</b><span>${T('suppliersSub')}</span></a>
+    <a class="store wide" href="#stock"><i class="ico" aria-hidden="true">📦</i><div class="txt"><b>${T('stock')}</b><span>${T('stockSub')}</span></div></a>
   </div></div>`;
 }
 
@@ -1044,7 +1044,7 @@ function renderBudget(d) {
         ${b.date ? `<div class="s bdate">📅 ${esc(dLabel(b.date))}</div>` : ''}
         ${b.details ? `<div class="s bdet">${esc(b.details)}</div>` : ''}
         <div class="s">${esc(bt(b.category))}${b.center ? ' · ' + esc(dn(b.center)) : ''}${b.by ? ' · ' + esc(pn(b.by)) : ''}${open ? ` · <a href="#budget" data-act="edit" data-id="${b.id}">${T('edit')}</a>` : ''}</div>
-        ${b.from ? `<div class="s" style="color:#C0631E">↪ ${T('bCarried')} ${esc(monthLabel(b.from))}</div>` : ''}
+        ${b.from ? `<div class="s" style="color:var(--amber)">↪ ${T('bCarried')} ${esc(monthLabel(b.from))}</div>` : ''}
 </div>
         <div style="text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><b>${fmt(b.amount)}</b><div class="bacts">${acts}</div></div>${BEDIT === String(b.id) ? `<div class="bedit">
           <input id="e_i" value="${esc(b.item)}">
