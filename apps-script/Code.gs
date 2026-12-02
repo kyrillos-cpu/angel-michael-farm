@@ -623,13 +623,23 @@ function budCarry_(sh, months) {
   });
 }
 
+/** تاريخ البند لازم يكون جوه شهر البادجيت (أو فاضي). */
+function budDate_(v, month) {
+  if (!v) return '';
+  const dt = parseDate_(v);
+  if (Utilities.formatDate(dt, BUD_TZ, 'yyyy-MM') !== month && (dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0')) !== month)
+    throw new Error('التاريخ لازم يكون جوه شهر البادجيت');
+  return dt;
+}
+
 function getBudget_() {
   const sh = sh_(SH.budget), months = budMonths_();
   budCarry_(sh, months);
   const last = lastDataRow_(sh);
-  const items = last < 2 ? [] : sh.getRange(2, 1, last - 1, 11).getValues().filter(r => r[2] !== '').map(r => ({
+  const items = last < 2 ? [] : sh.getRange(2, 1, last - 1, 13).getValues().filter(r => r[2] !== '').map(r => ({
     id: r[0], month: budMonth_(r[1]), item: r[2], category: r[3] || 'أخرى', center: r[4], amount: num_(r[5]),
     priority: r[6] || 'متوسطة', status: r[7] || '', from: budMonth_(r[8]), by: r[9], added: r[10] ? fmtDate_(r[10]) : '',
+    date: r[11] ? fmtDate_(r[11]) : '', details: r[12] || '',
   })).filter(b => b.month >= months.prev);
   return { months, items, cats: BUD_CAT, pris: BUD_PRI };
 }
@@ -641,9 +651,10 @@ function addBudget_(d) {
   if (!item) throw new Error('اكتب البند');
   const amt = amount_(d.amount);
   const pri = BUD_PRI.indexOf(d.priority) >= 0 ? d.priority : 'متوسطة';
+  const date = budDate_(d.date, month);
   const sh = sh_(SH.budget), last = lastDataRow_(sh), id = nextId_(sh, last);
   sh.getRange(last + 1, 2).setNumberFormat('@');
-  writeCols_(sh, last + 1, { 1: id, 2: month, 3: item, 4: d.category || 'أخرى', 5: d.center || '', 6: amt, 7: pri, 8: '', 9: '', 10: d.user || '', 11: new Date() });
+  writeCols_(sh, last + 1, { 1: id, 2: month, 3: item, 4: d.category || 'أخرى', 5: d.center || '', 6: amt, 7: pri, 8: '', 9: '', 10: d.user || '', 11: new Date(), 12: date, 13: String(d.details || '').trim() });
   return { id };
 }
 
@@ -664,6 +675,8 @@ function budgetUpdate_(d, kind) {
   } else {
     if (d.item !== undefined) { const t = String(d.item).trim(); if (!t) throw new Error('اكتب البند'); sh.getRange(row, 3).setValue(t); }
     if (d.amount !== undefined) sh.getRange(row, 6).setValue(amount_(d.amount));
+    if (d.date !== undefined) sh.getRange(row, 12).setValue(budDate_(d.date, month));
+    if (d.details !== undefined) sh.getRange(row, 13).setValue(String(d.details).trim());
   }
   return { ok: 1 };
 }

@@ -75,7 +75,7 @@ const STR = {
     bCat: 'التصنيف', bPlot: 'الحوشة (اختياري)', bGeneral: 'عام', bPri: 'الأولوية', bAdd: 'إضافة', bNone: 'مفيش بنود',
     bNotDone: 'لسه متنفذش', bCarried: 'مترحل من', bCarryNote: 'أي بند متعلمش عليه "تم" أو "إلغاء" لحد آخر الشهر، بيترحل لوحده للشهر اللي بعده',
     bDoneBtn: 'تم ✔', bCancel: 'إلغاء', bUndo: 'رجوع', bDel: 'تحذف البند ده؟', bEditItem: 'عدّل البند', bEditAmt: 'عدّل المبلغ',
-    bEnterItem: 'اكتب البند', bActual: 'المصروف الفعلي في اليومية', bTotal: 'الإجمالي', bTapPri: 'دوس على الأولوية تغيّرها', edit: 'تعديل', searchPh: 'اكتب عشان تدوّر…', noMatch: 'مفيش حاجة بالاسم ده',
+    bEnterItem: 'اكتب البند', bActual: 'المصروف الفعلي في اليومية', bTotal: 'الإجمالي', bTapPri: 'دوس على الأولوية تغيّرها', edit: 'تعديل', bDate: 'التاريخ (جوه الشهر)', bDetails: 'تفاصيل (اختياري)', bDetailsPh: 'الكمية، المورد، ملاحظات…', bSave: 'حفظ', bNoDate: 'من غير تاريخ', searchPh: 'اكتب عشان تدوّر…', noMatch: 'مفيش حاجة بالاسم ده',
     payHow: 'الدفع', payCash: 'كاش من الخزنة', payCredit: 'آجل على المورد', creditHint: 'الآجل مش بيخصم من الخزنة دلوقتي. بيتسجّل للمورد، ولما تدفع له سجّل "سداد مورد".',
     needSupplier: 'اكتب اسم المورد', credit: 'آجل', paySup: 'سداد مورد', paySupSub: 'فلوس من الخزنة لمورد اشترينا منه آجل',
     suppliers: 'الموردين', suppliersSub: 'مين لينا عنده ومين ليه عندنا', payable: 'مستحق للموردين', due: 'المتبقي له',
@@ -150,7 +150,7 @@ const STR = {
     bCat: 'Category', bPlot: 'Plot (optional)', bGeneral: 'General', bPri: 'Priority', bAdd: 'Add', bNone: 'No items',
     bNotDone: 'Not done yet', bCarried: 'Carried over from', bCarryNote: 'Any item not marked "Done" or "Cancel" by month end carries over to the next month automatically',
     bDoneBtn: 'Done ✔', bCancel: 'Cancel', bUndo: 'Undo', bDel: 'Delete this item?', bEditItem: 'Edit item', bEditAmt: 'Edit amount',
-    bEnterItem: 'Enter the item', bActual: 'Actual spending in the journal', bTotal: 'Total', bTapPri: 'Tap a priority to change it', edit: 'Edit', searchPh: 'Type to search…', noMatch: 'No matches',
+    bEnterItem: 'Enter the item', bActual: 'Actual spending in the journal', bTotal: 'Total', bTapPri: 'Tap a priority to change it', edit: 'Edit', bDate: 'Date (within the month)', bDetails: 'Details (optional)', bDetailsPh: 'Quantity, supplier, notes…', bSave: 'Save', bNoDate: 'No date', searchPh: 'Type to search…', noMatch: 'No matches',
     payHow: 'Payment', payCash: 'Cash from box', payCredit: 'On credit (supplier)', creditHint: 'Credit is not taken from the cash box now. It is owed to the supplier; when you pay, record "Pay supplier".',
     needSupplier: 'Enter the supplier name', credit: 'Credit', paySup: 'Pay supplier', paySupSub: 'Cash to a supplier we bought from on credit',
     suppliers: 'Suppliers', suppliersSub: 'What we owe each supplier', payable: 'Owed to suppliers', due: 'Still owed',
@@ -978,7 +978,7 @@ const BUD_EN = { 'سماد': 'Fertilizer', 'مبيدات': 'Pesticides', 'خام
   'عاجلة': 'Urgent', 'عالية': 'High', 'متوسطة': 'Medium', 'منخفضة': 'Low', 'تم': 'Done', 'ملغي': 'Cancelled' };
 const bt = s => (LANG === 'en' && BUD_EN[s]) || s;
 const PRI_C = { 'عاجلة': '#C0392B', 'عالية': '#E08A1E', 'متوسطة': '#2F7BBF', 'منخفضة': '#8A948C' };
-let BMONTH = 'next', BPRI = 'متوسطة';
+let BMONTH = 'next', BPRI = 'متوسطة', BEDIT = '';
 const monthLabel = m => { const [y, mm] = String(m).split('-'); return `${T('months')[Number(mm) - 1]} ${y}`; };
 const getBud = () => api.get('budget').catch(e => { if (/غير معروف/.test(e.message)) throw new Error(T('needDeploy')); throw e; });
 function viewBudget() { showCached('budget', async () => { await loadConfig(); return getBud(); }, renderBudget, viewBudget); }
@@ -1007,7 +1007,11 @@ function renderBudget(d) {
   const tagSt = isNext ? T('bOpen') : isCur ? T('bActive') : T('bClosed');
   const chip = (k, t) => `<button type="button" data-bm="${k}" aria-pressed="${BMONTH === k}">${esc(t)}</button>`;
   const order = { '': 0, 'تم': 1, 'ملغي': 2 }, pr = b => d.pris.indexOf(b.priority);
-  const rows = [...items].sort((a, b) => (order[a.status] - order[b.status]) || (pr(a) - pr(b)));
+  const dk = b => b.date || '9999';
+  const rows = [...items].sort((a, b) => (order[a.status] - order[b.status]) || (dk(a) < dk(b) ? -1 : dk(a) > dk(b) ? 1 : 0) || (pr(a) - pr(b)));
+  const [yy, mo] = m.split('-').map(Number);
+  const mMin = m + '-01', mMax = m + '-' + String(new Date(yy, mo, 0).getDate()).padStart(2, '0');
+  const dLabel = s => { if (!s) return ''; const [y, mm, dd] = s.split('-'); return `${Number(dd)} ${T('months')[Number(mm) - 1]}`; };
   view().innerHTML = `${bar(T('budget'), '#add')}<div class="wrap">
     <div class="chips scroll">${chip('next', monthLabel(M.next) + ' · ' + T('bPlan'))}${chip('current', monthLabel(M.current) + ' · ' + T('bRun'))}${chip('prev', monthLabel(M.prev) + ' · ' + T('bClosed'))}</div>
     <section class="card">
@@ -1025,6 +1029,8 @@ function renderBudget(d) {
         <select id="b_c" aria-label="${T('bCat')}">${d.cats.map(c => `<option value="${esc(c)}">${esc(bt(c))}</option>`).join('')}</select>
         <input id="b_a" type="number" min="0" inputmode="decimal" placeholder="${T('amount')}">
       </div>
+      <label class="bl">${T('bDate')}<input id="b_d" type="date" min="${mMin}" max="${mMax}"></label>
+      <textarea id="b_t" rows="2" placeholder="${T('bDetails')}: ${T('bDetailsPh')}"></textarea>
       <select id="b_h" aria-label="${T('bPlot')}"><option value="">${T('bPlot')}: ${T('bGeneral')}</option>${plots.map(p => `<option value="${esc(p)}">${esc(dn(p))}</option>`).join('')}</select>
       <div class="bchips"><span class="muted sm">${T('bPri')}:</span>${d.pris.map(p => `<button type="button" class="pri" data-pri="${esc(p)}" aria-pressed="${BPRI === p}" style="--pc:${PRI_C[p]}">${esc(bt(p))}</button>`).join('')}</div>
       <button class="btn" type="submit">${T('bAdd')}</button></form>` : ''}
@@ -1035,14 +1041,21 @@ function renderBudget(d) {
         : `<button type="button" class="mini ok" data-act="done" data-id="${b.id}">${T('bDoneBtn')}</button>${isCur ? `<button type="button" class="mini no" data-act="cancel" data-id="${b.id}">${T('bCancel')}</button>` : ''}<button type="button" class="mini l" data-act="del" data-id="${b.id}" aria-label="${T('bDel')}">✕</button>`;
       return `<div class="item bud" style="border-inline-start:4px solid ${st ? 'var(--border)' : PRI_C[b.priority]};${off ? 'opacity:.5' : ''}"><div style="min-width:0">
         <div class="t" style="${off ? 'text-decoration:line-through' : ''}"><span class="tag pri-t" style="background:${PRI_C[b.priority]}1f;color:${PRI_C[b.priority]};margin:0 0 0 6px" ${open && !st ? `data-act="pri" data-id="${b.id}"` : ''}>${esc(bt(b.priority))}${open && !st ? ' ⇅' : ''}</span>${esc(b.item)}</div>
+        ${b.date ? `<div class="s bdate">📅 ${esc(dLabel(b.date))}</div>` : ''}
+        ${b.details ? `<div class="s bdet">${esc(b.details)}</div>` : ''}
         <div class="s">${esc(bt(b.category))}${b.center ? ' · ' + esc(dn(b.center)) : ''}${b.by ? ' · ' + esc(pn(b.by)) : ''}${open ? ` · <a href="#budget" data-act="edit" data-id="${b.id}">${T('edit')}</a>` : ''}</div>
-        ${b.from ? `<div class="s" style="color:#C0631E">↪ ${T('bCarried')} ${esc(monthLabel(b.from))}</div>` : ''}</div>
-        <div style="text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><b>${fmt(b.amount)}</b><div class="bacts">${acts}</div></div></div>`;
+        ${b.from ? `<div class="s" style="color:#C0631E">↪ ${T('bCarried')} ${esc(monthLabel(b.from))}</div>` : ''}
+</div>
+        <div style="text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><b>${fmt(b.amount)}</b><div class="bacts">${acts}</div></div>${BEDIT === String(b.id) ? `<div class="bedit">
+          <input id="e_i" value="${esc(b.item)}">
+          <div class="grid2"><input id="e_a" type="number" inputmode="decimal" value="${esc(b.amount)}"><input id="e_d" type="date" min="${mMin}" max="${mMax}" value="${esc(b.date && b.date.slice(0, 7) === m ? b.date : '')}"></div>
+          <textarea id="e_t" rows="2" placeholder="${T('bDetails')}">${esc(b.details)}</textarea>
+          <div class="bacts"><button type="button" class="mini ok" data-act="save" data-id="${b.id}">${T('bSave')}</button><button type="button" class="mini l" data-act="close" data-id="${b.id}">${T('bCancel')}</button></div></div>` : ''}</div>`;
     }).join('')}
     <div class="item"><b>${T('bTotal')}</b><b>${fmt(tot)}</b></div></div>` : `<div class="empty">${T('bNone')}</div>`}
     ${open ? `<p class="hint" style="text-align:center">${T('bCarryNote')}</p>` : ''}
   </div>`;
-  view().querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { BMONTH = b.dataset.bm; renderBudget(d); });
+  view().querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { BMONTH = b.dataset.bm; BEDIT = ''; renderBudget(d); });
   view().querySelectorAll('[data-pri]').forEach(b => b.onclick = () => { BPRI = b.dataset.pri; view().querySelectorAll('[data-pri]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   view().querySelectorAll('[data-act]').forEach(el => el.onclick = ev => {
     ev.preventDefault();
@@ -1053,12 +1066,14 @@ function renderBudget(d) {
     else if (act === 'undo') budRun('setBudget', { id, status: '' });
     else if (act === 'del') { if (confirm(T('bDel'))) budRun('delBudget', { id }); }
     else if (act === 'pri') budRun('priBudget', { id, priority: d.pris[(d.pris.indexOf(b.priority) + 1) % d.pris.length] });
-    else if (act === 'edit') {
-      const item = prompt(T('bEditItem'), b.item); if (item === null) return;
-      const amt = prompt(T('bEditAmt'), b.amount); if (amt === null) return;
-      if (!item.trim()) return toast(T('bEnterItem'), true);
-      if (!(Number(amt) > 0)) return toast(T('enterAmount'), true);
-      budRun('editBudget', { id, item: item.trim(), amount: Number(amt) });
+    else if (act === 'edit') { BEDIT = id; renderBudget(d); const e = $('#e_i'); if (e) e.focus(); }
+    else if (act === 'close') { BEDIT = ''; renderBudget(d); }
+    else if (act === 'save') {
+      const item = $('#e_i').value.trim(), amt = Number($('#e_a').value);
+      if (!item) return toast(T('bEnterItem'), true);
+      if (!(amt > 0)) return toast(T('enterAmount'), true);
+      BEDIT = '';
+      budRun('editBudget', { id, item, amount: amt, date: $('#e_d').value, details: $('#e_t').value });
     }
   });
   const f = $('#bf');
@@ -1067,7 +1082,7 @@ function renderBudget(d) {
     const item = $('#b_i').value.trim(), amount = Number($('#b_a').value);
     if (!item) return toast(T('bEnterItem'), true);
     if (!(amount > 0)) return toast(T('enterAmount'), true);
-    budRun('addBudget', { month: isCur ? M.current : M.next, item, category: $('#b_c').value, center: $('#b_h').value, amount, priority: BPRI });
+    budRun('addBudget', { month: isCur ? M.current : M.next, item, category: $('#b_c').value, center: $('#b_h').value, amount, priority: BPRI, date: $('#b_d').value, details: $('#b_t').value });
     BPRI = 'متوسطة';
   };
 }

@@ -66,7 +66,7 @@ button, input, select, textarea { font-family: inherit; font-size: 15px; color: 
 form { display: flex; flex-direction: column; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label, legend { font-size: 13px; font-weight: 700; }
-.field input, .field select, .field textarea, #bf input, #bf select { height: 48px; border: 1px solid var(--field); border-radius: 12px; padding: 0 12px; background: #fff; width: 100%; }
+.field input, .field select, .field textarea, #bf input, #bf select, #bf textarea, .bedit input, .bedit textarea { height: 48px; border: 1px solid var(--field); border-radius: 12px; padding: 0 12px; background: #fff; width: 100%; }
 .field textarea { height: 80px; padding: 10px 12px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus, #bf input:focus, #bf select:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
 fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -149,3 +149,11 @@ legend { padding: 0; margin-bottom: 8px; }
 .ss-list button:hover { background: #F3F1EA; }
 .ss-g { font-size: 12px; color: var(--muted); font-weight: 700; padding: 8px 12px 2px; }
 .ss-none { padding: 14px; text-align: center; color: var(--muted); font-size: 14px; }
+
+#bf textarea, .bedit textarea { height: auto; min-height: 64px; padding: 10px 12px; resize: vertical; }
+.bl { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.bdate { color: var(--dark); font-weight: 700; }
+.bdet { white-space: pre-wrap; color: var(--ink); background: #F7F5EF; border-radius: 8px; padding: 6px 8px; margin: 4px 0; }
+.item.bud { flex-wrap: wrap; }
+.bedit { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding: 10px; background: #F3F1EA; border-radius: 10px; }
+.bedit input, .bedit textarea { width: 100%; }
