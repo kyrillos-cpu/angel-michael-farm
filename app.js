@@ -500,6 +500,7 @@ function renderHosha(h) {
 // ===================== الإضافة =====================
 function viewAdd() {
   view().innerHTML = `${bar(T('newTitle'), '#home')}<div class="wrap"><div class="menu-grid">
+    <a class="plan wide" href="#budget"><b>${T('budget')}</b><span>${T('budgetSub')}</span></a>
     <a class="out" href="#expense"><b>${T('expense')}</b><span>${T('expenseSub')}</span></a>
     <a class="out" href="#asset"><b>${T('asset')}</b><span>${T('assetSub')}</span></a>
     <a class="in" href="#move"><b>${T('move')}</b><span>${T('moveSub')}</span></a>
@@ -508,7 +509,6 @@ function viewAdd() {
     <a class="store" href="#issue"><b>${T('issue')}</b><span>${T('issueSub')}</span></a>
     <a class="out" href="#paysup"><b>${T('paySup')}</b><span>${T('paySupSub')}</span></a>
     <a class="store" href="#suppliers"><b>${T('suppliers')}</b><span>${T('suppliersSub')}</span></a>
-    <a class="plan wide" href="#budget"><b>${T('budget')}</b><span>${T('budgetSub')}</span></a>
     <a class="store wide" href="#stock"><b>${T('stock')}</b><span>${T('stockSub')}</span></a>
   </div></div>`;
 }
