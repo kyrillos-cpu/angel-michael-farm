@@ -75,7 +75,7 @@ const STR = {
     bCat: 'التصنيف', bPlot: 'الحوشة (اختياري)', bGeneral: 'عام', bPri: 'الأولوية', bAdd: 'إضافة', bNone: 'مفيش بنود',
     bNotDone: 'لسه متنفذش', bCarried: 'مترحل من', bCarryNote: 'أي بند متعلمش عليه "تم" أو "إلغاء" لحد آخر الشهر، بيترحل لوحده للشهر اللي بعده',
     bDoneBtn: 'تم ✔', bCancel: 'إلغاء', bUndo: 'رجوع', bDel: 'تحذف البند ده؟', bEditItem: 'عدّل البند', bEditAmt: 'عدّل المبلغ',
-    bEnterItem: 'اكتب البند', bActual: 'المصروف الفعلي في اليومية', bTotal: 'الإجمالي', bTapPri: 'دوس على الأولوية تغيّرها', edit: 'تعديل', bDate: 'التاريخ (جوه الشهر)', bDetails: 'تفاصيل (اختياري)', bDetailsPh: 'الكمية، المورد، ملاحظات…', bSave: 'حفظ', bNoDate: 'من غير تاريخ', searchPh: 'اكتب عشان تدوّر…', noMatch: 'مفيش حاجة بالاسم ده',
+    bEnterItem: 'اكتب البند', bActual: 'المصروف الفعلي في اليومية', bTotal: 'الإجمالي', bTapPri: 'دوس على الأولوية تغيّرها', edit: 'تعديل', bItems: 'بند', bTwoTotal: 'المطلوب خلال الفترة الجاية (الباقي + الشهر الجاي)', bDate: 'التاريخ (جوه الشهر)', bDetails: 'تفاصيل (اختياري)', bDetailsPh: 'الكمية، المورد، ملاحظات…', bSave: 'حفظ', bNoDate: 'من غير تاريخ', searchPh: 'اكتب عشان تدوّر…', noMatch: 'مفيش حاجة بالاسم ده',
     payHow: 'الدفع', payCash: 'كاش من الخزنة', payCredit: 'آجل على المورد', creditHint: 'الآجل مش بيخصم من الخزنة دلوقتي. بيتسجّل للمورد، ولما تدفع له سجّل "سداد مورد".',
     needSupplier: 'اكتب اسم المورد', credit: 'آجل', paySup: 'سداد مورد', paySupSub: 'فلوس من الخزنة لمورد اشترينا منه آجل',
     suppliers: 'الموردين', suppliersSub: 'مين لينا عنده ومين ليه عندنا', payable: 'مستحق للموردين', due: 'المتبقي له',
@@ -150,7 +150,7 @@ const STR = {
     bCat: 'Category', bPlot: 'Plot (optional)', bGeneral: 'General', bPri: 'Priority', bAdd: 'Add', bNone: 'No items',
     bNotDone: 'Not done yet', bCarried: 'Carried over from', bCarryNote: 'Any item not marked "Done" or "Cancel" by month end carries over to the next month automatically',
     bDoneBtn: 'Done ✔', bCancel: 'Cancel', bUndo: 'Undo', bDel: 'Delete this item?', bEditItem: 'Edit item', bEditAmt: 'Edit amount',
-    bEnterItem: 'Enter the item', bActual: 'Actual spending in the journal', bTotal: 'Total', bTapPri: 'Tap a priority to change it', edit: 'Edit', bDate: 'Date (within the month)', bDetails: 'Details (optional)', bDetailsPh: 'Quantity, supplier, notes…', bSave: 'Save', bNoDate: 'No date', searchPh: 'Type to search…', noMatch: 'No matches',
+    bEnterItem: 'Enter the item', bActual: 'Actual spending in the journal', bTotal: 'Total', bTapPri: 'Tap a priority to change it', edit: 'Edit', bItems: 'items', bTwoTotal: 'Needed ahead (remaining + next month)', bDate: 'Date (within the month)', bDetails: 'Details (optional)', bDetailsPh: 'Quantity, supplier, notes…', bSave: 'Save', bNoDate: 'No date', searchPh: 'Type to search…', noMatch: 'No matches',
     payHow: 'Payment', payCash: 'Cash from box', payCredit: 'On credit (supplier)', creditHint: 'Credit is not taken from the cash box now. It is owed to the supplier; when you pay, record "Pay supplier".',
     needSupplier: 'Enter the supplier name', credit: 'Credit', paySup: 'Pay supplier', paySupSub: 'Cash to a supplier we bought from on credit',
     suppliers: 'Suppliers', suppliersSub: 'What we owe each supplier', payable: 'Owed to suppliers', due: 'Still owed',
@@ -394,12 +394,11 @@ function renderHome(d) {
     return `<div class="row ${cls}"><b dir="ltr">${esc(pn(p.name))}</b><b class="${tcls}">${signed(p.balance)} ${statusWord(p.balance)}</b></div>`;
   };
   view().innerHTML = `
-  <section class="hero">
-    <div class="top"><span class="sub">${esc(user ? T('helloName') + user : T('hello'))}</span>
-      <span style="display:flex;align-items:center;gap:6px"><button class="chip" id="installBtn" ${installEvt ? '' : 'hidden'} style="border:0">${T('install')}</button>${langBtn()}<a class="icon-btn" style="color:#fff" href="#settings" aria-label="${T('settings')}">${ICON.gear}</a></span></div>
-    <h1>${T('farm')} – ${T('place')}</h1>
-    <div class="top"><span class="sub">${T('plots', cfg.hoshas.length)} · ${fmt(d.total.area)} ${T('feddan')}</span>
-      <label class="sub">${T('year')} <select class="year-select" id="year" aria-label="${T('year')}">${years}</select></label></div>
+  <section class="hero compact">
+    <div class="top"><h1>🌴 ${T('farm')} – ${T('place')}</h1>
+      <span style="display:flex;align-items:center;gap:4px"><button class="chip" id="installBtn" ${installEvt ? '' : 'hidden'} style="border:0">${T('install')}</button>${langBtn()}<a class="icon-btn" style="color:#fff;width:36px;height:36px" href="#settings" aria-label="${T('settings')}">${ICON.gear}</a></span></div>
+    <div class="top"><span class="sub">${esc(user ? T('helloName') + user : T('hello'))} · ${T('plots', cfg.hoshas.length)} · ${fmt(d.total.area)} ${T('feddan')}</span>
+      <select class="year-select" id="year" aria-label="${T('year')}">${years}</select></div>
   </section>
   <div class="wrap">
     <section class="card">
@@ -408,6 +407,7 @@ function renderHome(d) {
       <span class="muted">${T('sinceStart')} ${fmt(d.kpis.totalCost)} · ${T('perFeddanShort')} ${fmt(d.kpis.perFeddan)}</span>
       <span class="muted">${T('yearSales')} <b class="pos">${fmt(d.kpis.yearSales)}</b></span>
     </section>
+    <section class="card budhome" id="budHome">${budHomeHtml()}</section>
     ${cashCard(d)}
     <div class="grid2">
       <a class="kpi link" href="#assets"><span class="muted">${T('assetsValue')}</span><span class="v">${fmt(d.kpis.assets || 0)}</span><span class="muted sm">${T('details')} ›</span></a>
@@ -434,6 +434,7 @@ function renderHome(d) {
     try { await api.post('setYear', { year: Number(ev.target.value) }); markStale(); } catch (e) { toast(e.message, true); }
     viewHome();
   };
+  refreshBudHome();
 }
 
 // الخزنة = توريد الشركاء + المبيعات − المصروفات − السحب (من حركة الفلوس)
@@ -978,10 +979,34 @@ const BUD_EN = { 'سماد': 'Fertilizer', 'مبيدات': 'Pesticides', 'خام
   'عاجلة': 'Urgent', 'عالية': 'High', 'متوسطة': 'Medium', 'منخفضة': 'Low', 'تم': 'Done', 'ملغي': 'Cancelled' };
 const bt = s => (LANG === 'en' && BUD_EN[s]) || s;
 const PRI_C = { 'عاجلة': '#C0392B', 'عالية': '#E08A1E', 'متوسطة': '#2F7BBF', 'منخفضة': '#8A948C' };
-let BMONTH = 'next', BPRI = 'متوسطة', BEDIT = '';
+let BMONTH = 'current', BPRI = 'متوسطة', BEDIT = '';
 const monthLabel = m => { const [y, mm] = String(m).split('-'); return `${T('months')[Number(mm) - 1]} ${y}`; };
 const getBud = () => api.get('budget').catch(e => { if (/غير معروف/.test(e.message)) throw new Error(T('needDeploy')); throw e; });
-function viewBudget() { showCached('budget', async () => { await loadConfig(); return getBud(); }, renderBudget, viewBudget); }
+function viewBudget(which) {
+  if (which === 'current' || which === 'next' || which === 'prev') BMONTH = which;
+  showCached('budget', async () => { await loadConfig(); return getBud(); }, renderBudget, () => viewBudget(which));
+}
+// كارت البادجيت في الرئيسية: الشهر الحالي والجاي
+function budHomeHtml() {
+  const c = store.get('v_budget', null), d = c && c.d;
+  if (!d || !d.months) return `<div class="row"><b>📅 ${T('budget')}</b><span class="muted sm">…</span></div>`;
+  const sum = m => { const l = d.items.filter(b => b.month === m && b.status !== 'ملغي'); const t = l.reduce((s, b) => s + b.amount, 0); const done = l.filter(b => b.status === 'تم').reduce((s, b) => s + b.amount, 0); return { t, done, n: l.length }; };
+  const cur = sum(d.months.current), nx = sum(d.months.next), pct = cur.t ? Math.round(cur.done / cur.t * 100) : 0;
+  return `<div class="row"><b>📅 ${T('budget')}</b><a class="muted sm" href="#budget/current">${T('details')} ›</a></div>
+    <div class="grid2">
+      <a class="bh cur" href="#budget/current"><span class="muted sm">${esc(monthLabel(d.months.current))} · ${T('bRun')}</span><b>${fmt(cur.t)}</b>
+        <div class="meter"><i style="width:${pct}%"></i></div><span class="muted sm">${T('bDone')} ${fmt(cur.done)} · ${T('bLeft')} ${fmt(cur.t - cur.done)}</span></a>
+      <a class="bh nx" href="#budget/next"><span class="muted sm">${esc(monthLabel(d.months.next))} · ${T('bPlan')}</span><b>${fmt(nx.t)}</b>
+        <span class="muted sm">${nx.n} ${T('bItems')}</span></a>
+    </div>
+    <div class="row"><span class="muted">${T('bTwoTotal')}</span><b>${fmt(cur.t - cur.done + nx.t)}</b></div>`;
+}
+async function refreshBudHome() {
+  const c = store.get('v_budget', null);
+  if (c && c.d && Date.now() - (c.t || 0) < FRESH_MS) return;
+  try { const d = await getBud(); putView('budget', d); const el = $('#budHome'); if (el) el.innerHTML = budHomeHtml(); }
+  catch (e) { const el = $('#budHome'); if (el && !(c && c.d)) el.hidden = true; }
+}
 async function budRun(action, data) {
   $('#sync').hidden = false;
   try {
@@ -1013,7 +1038,7 @@ function renderBudget(d) {
   const mMin = m + '-01', mMax = m + '-' + String(new Date(yy, mo, 0).getDate()).padStart(2, '0');
   const dLabel = s => { if (!s) return ''; const [y, mm, dd] = s.split('-'); return `${Number(dd)} ${T('months')[Number(mm) - 1]}`; };
   view().innerHTML = `${bar(T('budget'), '#add')}<div class="wrap">
-    <div class="chips scroll">${chip('next', monthLabel(M.next) + ' · ' + T('bPlan'))}${chip('current', monthLabel(M.current) + ' · ' + T('bRun'))}${chip('prev', monthLabel(M.prev) + ' · ' + T('bClosed'))}</div>
+    <div class="chips scroll">${chip('current', monthLabel(M.current) + ' · ' + T('bRun'))}${chip('next', monthLabel(M.next) + ' · ' + T('bPlan'))}${chip('prev', monthLabel(M.prev) + ' · ' + T('bClosed'))}</div>
     <section class="card">
       <div class="row"><b>${T('budget')} ${esc(monthLabel(m))}</b><span class="tag">${tagSt}</span></div>
       <span class="big">${fmt(tot)} <small style="font-size:15px">${T('egp')}</small></span>

@@ -1,6 +1,6 @@
 // بيخلّي الأب يتثبّت كأبلكيشن ويفتح لو النت ضعيف.
 // بيجيب الملفات من النت الأول (عشان أي تعديل يظهر على طول)، ولو النت مش موجود بيستخدم النسخة المحفوظة.
-const CACHE = 'amf-v20';
+const CACHE = 'amf-v21';
 const SHELL = ['./', 'index.html', 'app.js', 'style.css', 'manifest.json', 'icons/palm-192.png', 'icons/palm-512.png'];
 
 self.addEventListener('install', e => {

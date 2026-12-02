@@ -255,3 +255,18 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.85); }
 .ss-in { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2392A79A' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E"); }
 .lang-btn { background: rgba(255,255,255,.12); }
 .chip.soft { background: var(--gold-bg); color: var(--gold); }
+
+/* هيدر صغير ومتناسق */
+.hero.compact { padding: 12px 14px 14px; gap: 6px; border-radius: 0 0 20px 20px; }
+.hero.compact h1 { font-size: 17px; }
+.hero.compact .sub { font-size: 12px; }
+.hero.compact .year-select { height: 32px; font-size: 13px; }
+.hero.compact::after { width: 120px; height: 120px; top: -50px; }
+/* كارت البادجيت في الرئيسية */
+.budhome .grid2 { gap: 8px; }
+.bh { text-decoration: none; color: var(--ink); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.bh b { font-size: 19px; }
+.bh.cur { background: linear-gradient(160deg, #173A26, #102418); border: 1px solid #285C3D; }
+.bh.nx { background: linear-gradient(160deg, #182C48, #101C2E); border: 1px solid #2B4A72; }
+.bh.nx b { color: var(--blue); }
+.muted.sm, .sm { font-size: 12px; }
