@@ -7,10 +7,10 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0C1610",
-  "theme_color": "#0C1610",
+  "background_color": "#F3F8F4",
+  "theme_color": "#1FA971",
   "icons": [
-    { "src": "icons/palm-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/palm-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icons/palm2-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/palm2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
